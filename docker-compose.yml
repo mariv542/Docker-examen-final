@@ -1,0 +1,45 @@
+services:
+  web:
+    build: /web
+    container_name: python_web
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: mariadb
+      DB_USER: root
+      DB_PASS: 1234
+      DB_name: estudiantes
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-F", "http://localhost:5000"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb_container_data
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE : estudiantes
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-uroot", "-p1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+
+volumes:
+  mariadb_data:
+  
